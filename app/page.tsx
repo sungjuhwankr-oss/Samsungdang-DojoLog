@@ -64,6 +64,7 @@ const HELP_SECTIONS=[
  {id:"help-background",label:"앱 개발 배경"},{id:"help-quick-start",label:"빠른 사용법"},{id:"help-grade-selection",label:"참가 급수 선택"},{id:"help-grade-mode",label:"급수 반영 방식"},{id:"help-review-preview",label:"예·복습 원리"},{id:"help-recommendation",label:"자동구성 원리"},{id:"help-balance",label:"1~5교와 기타 기술의 비율"},{id:"help-technique-flow",label:"기술 연계와 수업 순서"},{id:"help-representative-kata",label:"대표 카타"},{id:"help-editing",label:"구성안 수정"},{id:"help-log",label:"수업 기록"},{id:"help-reference",label:"본부 카타·삼성당 심사표"},{id:"help-changelog",label:"업데이트 내역"}
 ] as const;
 const CHANGELOG=[
+ {version:"v1.0.0",title:"정식 1.0 · 지도자용 수업구성 및 운영 기능 통합",items:["선택 급수별 학습 범위를 먼저 배정하는 수업구성 개선(평일 5개·토요일 7개)","최근 10회와 누적 수업일지에 기반한 카타 사용 이력·반복 주의 표시","같은 배정 범위 안에서 카타 대체 추천 및 수동 순서·내용 변경 지원","회원 초기등록·승급·승단·특별수련 전자 증명서 발급 기능 통합","수업일지·관리 화면 이동 및 작업 중 상태 보존 개선","기존 수업일지와 JSON 백업·복원 기능 유지"]},
  {version:"v0.9.9",title:"백업·복원 안정화",items:["JSON 백업 파일 실제 저장","JSON 백업 파일 불러오기 및 전체 복원","schemaVersion 1과 기존 JSON 백업 호환","복원 전 데이터 검증과 안전 snapshot","복원 실패 시 rollback 보호","수업 구성안 오모테·우라 영상 바로가기 개선"]},
  {version:"v0.9.8",title:"무급 수련자 지원",items:["수업구성 참가 단계에 무급 추가","무급자의 9급 최초 학습 범위 반영","혼합급수 예·복습 coverage에 무급 지원","삼성당 승급심사표 안내 문구 개선","사용법의 수련 단계와 예·복습 설명 보완"]},
  {version:"v0.9.7",title:"사용법 탐색·선택 UI 개선",items:["사용법에 목차와 섹션 바로가기 추가","아래에서 목차로 돌아가는 플로팅 버튼 추가","급수 반영 방식을 가로형 라디오 버튼으로 개선","선택 급수 균형을 첫 번째 기본 항목으로 통일","수업일지의 불필요한 영상 1·영상 2 표시 제거"]},
