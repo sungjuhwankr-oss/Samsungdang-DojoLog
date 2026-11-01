@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./extra.css";
 import "./add-panel.css";
+import "./phase5a.css";
 import {ScrollControls} from "./scroll-controls";
 
 export const metadata: Metadata = {
