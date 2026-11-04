@@ -2,6 +2,24 @@
   font-size: 0.62rem;
   letter-spacing: -0.04em;
 }
+
+/* A completed journal's session number must look and behave like an editable field. */
+.content .date-field input[aria-label="실제 수업회차"] {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 2px solid #477d69;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.content .date-field input[aria-label="실제 수업회차"]:focus-visible {
+  outline: 3px solid #b6d9c8;
+  outline-offset: 2px;
+}
 .edit-banner {
   display: grid;
   grid-template-columns: auto 1fr auto;

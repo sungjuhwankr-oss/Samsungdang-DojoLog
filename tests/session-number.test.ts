@@ -29,6 +29,17 @@ test("deleting journal entries does not decrement the saved cursor", () => {
   assert.equal(sessionCursor([], 1035), 1035);
 });
 
+test("explicit correction of highest remaining journal clears stale deleted-session cursor", () => {
+  const logs = [item("latest", 1040), item("older", 1034)];
+  assert.equal(sessionCursor(logs, 1041), 1041); // deleting 1041 alone does not roll back
+  const corrected = correctedSessionCursor(logs, 1041, "latest", 1035);
+  assert.equal(corrected, 1035);
+  assert.equal(sessionCursor([{ ...logs[0], session: 1035 }, logs[1]], corrected), 1035);
+  // Also repairs an already corrected journal whose stale cursor was persisted.
+  assert.equal(correctedSessionCursor([{ ...logs[0], session: 1035 }, logs[1]], 1041, "latest", 1035), 1035);
+  assert.equal(correctedSessionCursor(logs, 1041, "older", 1033), 1041);
+});
+
 test("manual ordering reassigns existing numbers without eliminating gaps", () => {
   const logs = [item("A", 1034), item("B", 1040), item("C", 1050)];
   const reordered = reorderedSessionNumbers(logs, ["C", "A", "B"]);

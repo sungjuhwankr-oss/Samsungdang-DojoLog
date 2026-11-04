@@ -20,8 +20,13 @@ export function correctedSessionCursor(logs: DojoLog[], cursor: number, original
     throw new Error(`${nextSession}차 수업일지가 이미 있습니다.`);
   }
   const remaining = logs.filter(log => log.id !== originalId);
-  // An explicit edit to the current tip may reduce it; deletion never does.
-  const base = original.session === cursor ? INITIAL_CURSOR : cursor;
+  // Deletion alone keeps the high-water mark. An explicit edit of the highest
+  // remaining completed journal may correct that mark, even after a later
+  // experimental journal was deleted and left the cursor above all records.
+  const highestRecorded = Math.max(original.session ?? INITIAL_CURSOR,
+    ...remaining.filter(log => log.status === "완료").map(log => log.session ?? INITIAL_CURSOR));
+  const correctingTip = original.session === highestRecorded && nextSession <= original.session!;
+  const base = correctingTip ? INITIAL_CURSOR : cursor;
   return Math.max(base, nextSession, ...remaining.filter(log => log.status === "완료").map(log => log.session ?? INITIAL_CURSOR));
 }
 
