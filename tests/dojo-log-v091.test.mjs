@@ -274,6 +274,10 @@ test("provides grade modes and the v1.1.0 stable help and change history", () =>
   assert.match(page, /설계 원칙/);
   for (const step of ["날짜 선택","참가 급수 선택","급수 반영 방식 선택","카타 수 선택","자동 구성","필요하면 구성 수정","수업 후 기록"]) assert.match(page,new RegExp(step));
   assert.match(page, /전체 구성안 다시 만들기/);
+  assert.match(page, /수업회차 수정과 삭제/);
+  assert.match(page, /수업일지를 삭제해도 확정된 누적 회차는 자동으로 줄어들지 않습니다/);
+  assert.match(page, /1035차에서 시험용 1036차를 생성·삭제/);
+  assert.match(page, /회차 입력칸 시인성 개선 및 삭제된 시험 회차/);
   assert.doesNotMatch(page, /전체 안 바꾸기/);
   assert.match(version, /APP_VERSION = "1\.1\.0"/);
   assert.match(version, /APP_CHANNEL = "stable"/);
