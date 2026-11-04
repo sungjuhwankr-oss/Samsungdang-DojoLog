@@ -224,7 +224,7 @@ test("appends explicit Hombu special groups and documents their real behavior", 
 });
 
 test("keeps restore writes behind validation and explicit confirmation", () => {
-  assert.match(backup, /BACKUP_SCHEMA_VERSION = 1/);
+  assert.match(backup, /BACKUP_SCHEMA_VERSION = 2/);
   assert.match(backup, /PREIMPORT_STORAGE_KEY/);
   assert.match(backup, /storage\.setItem\(PREIMPORT_STORAGE_KEY, safeCurrentRaw\)/);
   assert.match(backup, /if \(written !== nextRaw\)/);
@@ -232,14 +232,15 @@ test("keeps restore writes behind validation and explicit confirmation", () => {
   assert.match(page, /이 백업으로 복원하면 현재 앱 데이터가 백업 시점의 데이터로 교체됩니다/);
 });
 
-test("repairs and manually reorders actual-session numbers without changing the storage key", () => {
+test("preserves edited actual-session numbers and independent cursor without changing the storage key", () => {
   assert.match(page, /const KEY=PRIMARY_STORAGE_KEY/);
   assert.match(page, /function reconcileSessions/);
-  assert.match(page, /sessions=new Map\(completed\.map\(\(\{log\},index\)=>\[log\.id,1011\+index\]\)\)/);
-  assert.match(page, /return reconcileSessions\(normalized\)/);
-  assert.match(page, /reconcileSessions\(logs\.filter\(l=>l\.id!==id\)\)/);
+  assert.match(page, /lastSession:sessionCursor\(logs,savedCursor\)/);
+  assert.match(page, /return reconcileSessions\(normalized,s\.lastSession\)/);
+  assert.match(page, /setLogs\(logs\.filter\(l=>l\.id!==id\)\)/);
   assert.match(page, /회차 순서 편집/);
-  assert.match(page, /setLastSession\(1010\+sessionOrder\.length\)/);
+  assert.match(page, /correctedSessionCursor\(logs,lastSession,original\.id,requested\)/);
+  assert.match(page, /reorderedSessionNumbers\(logs,sessionOrder\)/);
 });
 
 test("uses shared categories and excludes the fixed corner throw only from recommendation", () => {
@@ -262,7 +263,7 @@ test("provides pointer-based drag handles while preserving arrow controls", () =
   assert.match(page, /data-session-order-index=\{index\}/);
 });
 
-test("provides grade modes and the v1.0.0 stable help and change history", () => {
+test("provides grade modes and the v1.1.0 stable help and change history", () => {
   assert.match(page, /useState<GradeMode>\("balanced"\)/);
   assert.match(page, /최고 급수 기준/);
   assert.match(page, /선택 급수 균형/);
@@ -274,22 +275,22 @@ test("provides grade modes and the v1.0.0 stable help and change history", () =>
   for (const step of ["날짜 선택","참가 급수 선택","급수 반영 방식 선택","카타 수 선택","자동 구성","필요하면 구성 수정","수업 후 기록"]) assert.match(page,new RegExp(step));
   assert.match(page, /전체 구성안 다시 만들기/);
   assert.doesNotMatch(page, /전체 안 바꾸기/);
-  assert.match(version, /APP_VERSION = "1\.0\.0"/);
+  assert.match(version, /APP_VERSION = "1\.1\.0"/);
   assert.match(version, /APP_CHANNEL = "stable"/);
   assert.match(version, /APP_VERSION_LABEL = `v\$\{APP_VERSION\}`/);
   assert.match(version, /APP_BUILD_LABEL = `Build: v\$\{APP_VERSION\}`/);
   assert.match(page, /APP_BUILD_LABEL/);
   assert.ok((page.match(/APP_VERSION_LABEL/g) ?? []).length >= 3);
-  for (const release of ["v0.9.0","v0.9.1","v0.9.2","v0.9.3","v0.9.4","v0.9.5","v0.9.6","v0.9.7","v0.9.8","v0.9.9","v1.0.0"]) assert.match(page,new RegExp(release.replaceAll(".","\\.")));
+  for (const release of ["v0.9.0","v0.9.1","v0.9.2","v0.9.3","v0.9.4","v0.9.5","v0.9.6","v0.9.7","v0.9.8","v0.9.9","v1.0.0","v1.1.0"]) assert.match(page,new RegExp(release.replaceAll(".","\\.")));
   assert.match(page, /최근 10회와 누적 수업일지에 기반한 카타 사용 이력/);
   assert.doesNotMatch(page, /JSON 백업 파일 저장 완성/);
 });
 
-test("marks the v1.0.0 bundle and invalidates only owned stale service-worker caches", () => {
+test("marks the v1.1.0 bundle and invalidates only owned stale service-worker caches", () => {
   assert.match(page, /updateViaCache:"none"/);
   assert.match(page, /registration=>registration\.update\(\)/);
   assert.match(serviceWorker, /CACHE_PREFIX="samsungdang-dojolog-instructor-"/);
-  assert.match(serviceWorker, /v100/);
+  assert.match(serviceWorker, /v110/);
   assert.match(serviceWorker, /self\.skipWaiting\(\)/);
   assert.match(serviceWorker, /self\.clients\.claim\(\)/);
   assert.match(serviceWorker, /k\.startsWith\(CACHE_PREFIX\)&&k!==CACHE/);

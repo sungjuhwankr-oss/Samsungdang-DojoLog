@@ -22,12 +22,16 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** Minimal Storage Access Framework extension for the Nitron WebView runtime. */
 public final class SaveActivity extends MainActivity {
     private static final int CREATE_BACKUP = 9901;
     private static final int OPEN_BACKUP = 9902;
     private static final int CREATE_PNG = 9903;
+    private static final int CHOOSE_AUTO_BACKUP_FOLDER = 9904;
     private static final int MAX_BACKUP_BYTES = 10 * 1024 * 1024;
     private static final int MAX_SHARE_IMAGE_BYTES = 4 * 1024 * 1024;
     private static final long ANDROID_BACK_TIMEOUT_MS = 1500L;
@@ -152,6 +156,56 @@ public final class SaveActivity extends MainActivity {
     }
 
     @JavascriptInterface
+    public String autoBackupStatus() {
+        final String denied = "{\"folderSelected\":false,\"lastSuccessAt\":null,\"lastError\":null}";
+        final AtomicReference<String> result = new AtomicReference<>(denied);
+        final CountDownLatch completed = new CountDownLatch(1);
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                try {
+                    if (isTrustedAppPage()) result.set(AutoBackupStore.statusJson(SaveActivity.this));
+                } finally {
+                    completed.countDown();
+                }
+            }
+        });
+        try {
+            return completed.await(2, TimeUnit.SECONDS) ? result.get() : denied;
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            return denied;
+        }
+    }
+
+    @JavascriptInterface
+    public void selectAutoBackupFolder() {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                try {
+                    if (!isTrustedAppPage()) { emit("auto-select", "error", null, null); return; }
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                            | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    startActivityForResult(intent, CHOOSE_AUTO_BACKUP_FOLDER);
+                } catch (Exception error) {
+                    emit("auto-select", "error", null, null);
+                }
+            }
+        });
+    }
+
+    @JavascriptInterface
+    public void autoBackupJson(final String content) {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                if (!isTrustedAppPage()) { emit("auto-save", "error", null, null); return; }
+                AutoBackupStore.Result result = AutoBackupStore.writeIfDue(SaveActivity.this, content);
+                emit("auto-save", result.status, null, null);
+            }
+        });
+    }
+
+    @JavascriptInterface
     public void openExternalUrl(final String url) {
         if (url == null) return;
         runOnUiThread(new Runnable() {
@@ -254,7 +308,21 @@ public final class SaveActivity extends MainActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != CREATE_BACKUP && requestCode != OPEN_BACKUP && requestCode != CREATE_PNG) return;
+        if (requestCode != CREATE_BACKUP && requestCode != OPEN_BACKUP && requestCode != CREATE_PNG
+                && requestCode != CHOOSE_AUTO_BACKUP_FOLDER) return;
+        if (requestCode == CHOOSE_AUTO_BACKUP_FOLDER) {
+            if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
+                emit("auto-select", "cancel", null, null);
+                return;
+            }
+            try {
+                AutoBackupStore.acceptFolder(this, data);
+                emit("auto-select", "success", null, null);
+            } catch (Exception error) {
+                emit("auto-select", "error", null, null);
+            }
+            return;
+        }
         if (requestCode == CREATE_PNG) {
             if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) {
                 pendingFilename = null;

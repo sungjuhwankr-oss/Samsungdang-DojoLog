@@ -225,7 +225,8 @@ test("D2 snapshots before compression without mutating payload/journal or mixing
 
 test("D2 production copy/share call sites await one final link and preserve the text/QR/bridge flow", () => {
   const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
-  assert.equal(page.match(/importLink=await createShortestImportLink\(payload\)/g)?.length, 2);
+  assert.equal(page.match(/importLink=await createShortestImportLink\(payload\)/g)?.length, 1);
+  assert.match(page, /async function copyLog\(log:Log\).*?navigator\.clipboard\.writeText\(bandText\(log\.date,log\.session,log\.katas\.map\(currentKataPresentation\)\)\)/);
   assert.match(page, /importLink=await createShortestImportLink\(payload\),qrContent=createQrContent\(payload,importLink\),image=await createSessionShareCard\(payload,qrContent\)/);
   assert.match(page, /text=sharedBandText\(log,importLink\),result=await shareSessionCard\(text,image,filename\)/);
   assert.match(page, /setSharePreview\(\{image,filename,importLink,text\}\)/);

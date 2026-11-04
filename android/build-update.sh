@@ -99,11 +99,10 @@ rm -rf "$WORK_DIR/apk/META-INF" "$WORK_DIR/apk/assets/www"
 mkdir -p "$WORK_DIR/apk/assets/www"
 cp -a dist/client/. "$WORK_DIR/apk/assets/www/"
 cp "$WORK_DIR/dex/classes.dex" "$WORK_DIR/apk/classes2.dex"
-# v1.0.0 is the first stable release: preserve every base binary-manifest
-# byte except the independently checked versionCode/versionName fields.
-# Never relabel a 0.9.9 APK without a genuine, increasing Android versionCode.
+# Preserve every byte of the trusted v1.0.0 base binary manifest except
+# versionCode and versionName. The release certificate must remain identical.
 node "$PROJECT_ROOT/android/patch-binary-manifest-version.mjs" \
-  --patch "$WORK_DIR/apk/AndroidManifest.xml" 910 0.9.9 1000 1.0.0
+  --patch "$WORK_DIR/apk/AndroidManifest.xml" 1000 1.0.0 1100 1.1.0
 
 (cd "$WORK_DIR/apk" && zip -q -0 -r "$WORK_DIR/update-unaligned.apk" .)
 ZIPALIGN_LIBRARY_DIR="$(cd "$(dirname "$ZIPALIGN")" && pwd)"
@@ -133,7 +132,7 @@ fi
 unzip -p "$OUTPUT_APK" AndroidManifest.xml > "$WORK_DIR/output-manifest.bin"
 cmp "$WORK_DIR/apk/AndroidManifest.xml" "$WORK_DIR/output-manifest.bin"
 node "$PROJECT_ROOT/android/patch-binary-manifest-version.mjs" \
-  --check "$WORK_DIR/output-manifest.bin" 1000 1.0.0
+  --check "$WORK_DIR/output-manifest.bin" 1100 1.1.0
 
 rm -rf "$WORK_DIR/exported-assets"
 mkdir -p "$WORK_DIR/exported-assets"

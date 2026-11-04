@@ -54,7 +54,7 @@ function expectCode(run: () => unknown, code: BackupError["code"]) {
   assert.throws(run, (error) => error instanceof BackupError && error.code === code);
 }
 
-test("schema 1 serializer emits the fixed envelope", () => {
+test("schema 2 serializer emits the fixed envelope", () => {
   const envelope = createBackupEnvelope(state, "0.9.9", new Date("2026-09-08T20:22:00.000Z"));
   assert.equal(envelope.format, BACKUP_FORMAT);
   assert.equal(envelope.schemaVersion, BACKUP_SCHEMA_VERSION);
@@ -63,9 +63,9 @@ test("schema 1 serializer emits the fixed envelope", () => {
   assert.deepEqual(envelope.data, state);
 });
 
-test("schema 1 round trip preserves the entire current state", () => {
+test("schema 2 round trip preserves the entire current state", () => {
   const parsed = parseBackupText(serializeBackup(state, "0.9.9", new Date("2026-09-08T20:22:00.000Z")));
-  assert.equal(parsed.source, "schema1");
+  assert.equal(parsed.source, "schema2");
   assert.deepEqual(parsed.state, state);
 });
 
@@ -107,7 +107,7 @@ test("legacy plannedGrades and missing recordType use the existing loader compat
 
 test("summary reports schema metadata and latest session", () => {
   const summary = summarizeBackup(parseBackupText(serializeBackup(state, "0.9.9", new Date("2026-09-08T20:22:00.000Z"))));
-  assert.deepEqual(summary, { source: "schema1", schemaVersion: 1, appVersion: "0.9.9", exportedAt: "2026-09-08T20:22:00.000Z", logCount: 3, latestSession: 1012 });
+  assert.deepEqual(summary, { source: "schema2", schemaVersion: 2, appVersion: "0.9.9", exportedAt: "2026-09-08T20:22:00.000Z", logCount: 3, latestSession: 1012 });
 });
 
 test("legacy summary does not invent unavailable metadata", () => {
@@ -127,7 +127,7 @@ test("array root is rejected", () => expectCode(() => parseBackupText("[]"), "un
 test("unrelated JSON is rejected", () => expectCode(() => parseBackupText('{"hello":"world"}'), "unrelated"));
 test("wrong format is rejected", () => expectCode(() => parseBackupText(JSON.stringify({ format: "other", schemaVersion: 1, data: state })), "wrong-format"));
 test("schema version zero envelope is rejected", () => expectCode(() => parseBackupText(JSON.stringify({ format: BACKUP_FORMAT, schemaVersion: 0, data: state })), "unsupported-schema"));
-test("future schema is rejected with a distinct error", () => expectCode(() => parseBackupText(JSON.stringify({ format: BACKUP_FORMAT, schemaVersion: 2, data: state })), "future-schema"));
+test("future schema is rejected with a distinct error", () => expectCode(() => parseBackupText(JSON.stringify({ format: BACKUP_FORMAT, schemaVersion: 3, data: state })), "future-schema"));
 test("missing envelope data is rejected", () => expectCode(() => parseBackupText(JSON.stringify({ format: BACKUP_FORMAT, schemaVersion: 1, appVersion: "0.9.9", exportedAt: new Date().toISOString() })), "invalid-data"));
 
 for (const invalidParticipant of [0, 10, -1, "7", "0", "10", "foo", null, {}]) {
@@ -150,10 +150,30 @@ test("invalid log shape is rejected", () => {
   expectCode(() => validateState(changed), "invalid-data");
 });
 
-test("duplicate or non-contiguous sessions are rejected instead of renumbered", () => {
+test("duplicate sessions are rejected instead of renumbered", () => {
   const changed = structuredClone(state);
   changed.logs[1].session = 1011;
   expectCode(() => validateState(changed), "invalid-data");
+});
+
+test("schema 2 allows session gaps and retained counting cursor", () => {
+  const skipped = structuredClone(state);
+  skipped.logs[1].session = 1040;
+  skipped.lastSession = 1040;
+  const parsed = parseBackupText(serializeBackup(skipped, "1.1.0"));
+  assert.equal(parsed.source, "schema2");
+  assert.deepEqual(parsed.state, skipped);
+  assert.equal(validateState({ ...skipped, logs: [skipped.logs[2]] }).lastSession, 1040);
+});
+
+test("legacy and schema 1 remain strict about contiguous numbering", () => {
+  const skipped = structuredClone(state);
+  skipped.logs[1].session = 1040;
+  skipped.lastSession = 1040;
+  expectCode(() => parseBackupText(JSON.stringify(skipped)), "invalid-data");
+  expectCode(() => parseBackupText(JSON.stringify({ format: BACKUP_FORMAT, schemaVersion: 1, appVersion: "1.0.0", exportedAt: new Date().toISOString(), data: skipped })), "invalid-data");
+  const parsed = parseBackupText(JSON.stringify({ format: BACKUP_FORMAT, schemaVersion: 1, appVersion: "1.0.0", exportedAt: new Date().toISOString(), data: state }));
+  assert.equal(parsed.source, "schema1");
 });
 
 test("atomic restore snapshots current raw and writes verified imported raw", () => {

@@ -1,15 +1,19 @@
 import { MAX_BACKUP_BYTES } from "./backup";
 
 export type NativeBackupResult = {
-  operation: "save" | "open";
-  status: "success" | "cancel" | "error";
+  operation: "save" | "open" | "auto-select" | "auto-save";
+  status: "success" | "cancel" | "error" | "skipped";
   filename?: string;
   content?: string;
+  message?: string;
 };
 
 type NativeBackupBridge = {
   saveJson: (filename: string, content: string) => void;
   openJson: () => void;
+  autoBackupStatus?: () => string;
+  selectAutoBackupFolder?: () => void;
+  autoBackupJson?: (content: string) => void;
 };
 type BackupWindow = Window & {
   SamsungdangBackupBridge?: NativeBackupBridge;
@@ -35,6 +39,48 @@ function nativeResult(operation: NativeBackupResult["operation"], invoke: () => 
       reject(error);
     }
   });
+}
+
+export type AutoBackupStatus = {
+  available: boolean;
+  folderSelected: boolean;
+  lastSuccessAt: string | null;
+  lastError: string | null;
+};
+
+export function readAutoBackupStatus(): AutoBackupStatus {
+  const bridge = (window as BackupWindow).SamsungdangBackupBridge;
+  if (!bridge?.autoBackupStatus || !bridge.selectAutoBackupFolder || !bridge.autoBackupJson) {
+    return { available: false, folderSelected: false, lastSuccessAt: null, lastError: null };
+  }
+  try {
+    const parsed: unknown = JSON.parse(bridge.autoBackupStatus());
+    if (parsed && typeof parsed === "object" && "folderSelected" in parsed && typeof parsed.folderSelected === "boolean") {
+      const data = parsed as Record<string, unknown>;
+      return {
+        available: true,
+        folderSelected: data.folderSelected === true,
+        lastSuccessAt: typeof data.lastSuccessAt === "string" ? data.lastSuccessAt : null,
+        lastError: typeof data.lastError === "string" ? data.lastError : null,
+      };
+    }
+  } catch {
+    // Missing/revoked native storage state must not interrupt the journal.
+  }
+  return { available: true, folderSelected: false, lastSuccessAt: null, lastError: "자동백업 상태를 확인하지 못했습니다." };
+}
+
+export async function selectAutoBackupFolder(): Promise<NativeBackupResult> {
+  const bridge = (window as BackupWindow).SamsungdangBackupBridge;
+  if (!bridge?.selectAutoBackupFolder) throw new Error("Android 앱에서 폴더를 선택하십시오.");
+  return nativeResult("auto-select", () => bridge.selectAutoBackupFolder?.());
+}
+
+export async function saveAutoBackupJson(content: string): Promise<NativeBackupResult> {
+  const bridge = (window as BackupWindow).SamsungdangBackupBridge;
+  if (!bridge?.autoBackupJson) throw new Error("Android 자동백업을 이용할 수 없습니다.");
+  if (new TextEncoder().encode(content).byteLength > MAX_BACKUP_BYTES) throw new Error("백업 파일이 너무 큽니다.");
+  return nativeResult("auto-save", () => bridge.autoBackupJson?.(content));
 }
 
 export async function saveBackupFile(filename: string, content: string): Promise<"saved" | "cancelled"> {

@@ -3,7 +3,7 @@ import type { Grade, Kata, NumericGrade, VideoLink } from "./data";
 export const PRIMARY_STORAGE_KEY = "samsungdang-dojolog-instructor-v1";
 export const PREIMPORT_STORAGE_KEY = `${PRIMARY_STORAGE_KEY}-preimport`;
 export const BACKUP_FORMAT = "samsungdang-dojolog-instructor-backup";
-export const BACKUP_SCHEMA_VERSION = 1;
+export const BACKUP_SCHEMA_VERSION = 2;
 export const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
 
 export type RecordType = "detailed" | "sessionOnly";
@@ -32,7 +32,7 @@ export type BackupEnvelope = {
   data: DojoLogState;
 };
 export type ParsedBackup = {
-  source: "schema1" | "legacy";
+  source: "schema2" | "schema1" | "legacy";
   state: DojoLogState;
   metadata: { schemaVersion?: number; appVersion?: string; exportedAt?: string };
 };
@@ -116,13 +116,13 @@ function validateLog(value: unknown, index: number, legacy: boolean): DojoLog {
   return { ...rest, participants, katas, ...(recordType === undefined ? {} : { recordType }) } as DojoLog;
 }
 
-export function validateState(value: unknown, legacy = false): DojoLogState {
+export function validateState(value: unknown, legacy = false, contiguous = false): DojoLogState {
   if (!object(value) || !Array.isArray(value.logs) || !integer(value.lastSession) || value.lastSession < 1010) invalid("root");
   const logs = value.logs.map((log, index) => validateLog(log, index, legacy));
   const sessions = logs.filter((log) => log.status === "완료").map((log) => log.session as number).sort((a, b) => a - b);
   if (new Set(sessions).size !== sessions.length) invalid("logs.session");
-  if (sessions.some((session, index) => session !== 1011 + index)) invalid("logs.session");
-  if (value.lastSession !== 1010 + sessions.length) invalid("lastSession");
+  if (contiguous && sessions.some((session, index) => session !== 1011 + index)) invalid("logs.session");
+  if (contiguous ? value.lastSession !== 1010 + sessions.length : sessions.some(session => session > (value.lastSession as number))) invalid("lastSession");
   return legacy ? { logs, lastSession: value.lastSession } : (value as DojoLogState);
 }
 
@@ -163,11 +163,11 @@ export function parseBackupText(text: string): ParsedBackup {
     if (root.format !== BACKUP_FORMAT) throw new BackupError("wrong-format", "삼성당 DojoLog 백업 파일이 아닙니다.");
     if (!integer(root.schemaVersion)) throw new BackupError("unsupported-schema", "지원하지 않는 백업 형식입니다.");
     if (root.schemaVersion > BACKUP_SCHEMA_VERSION) throw new BackupError("future-schema", "이 백업 파일은 현재 앱보다 새로운 형식입니다.");
-    if (root.schemaVersion !== BACKUP_SCHEMA_VERSION) throw new BackupError("unsupported-schema", "지원하지 않는 백업 형식입니다.");
+    if (root.schemaVersion !== 1 && root.schemaVersion !== BACKUP_SCHEMA_VERSION) throw new BackupError("unsupported-schema", "지원하지 않는 백업 형식입니다.");
     if (!nonempty(root.appVersion) || !nonempty(root.exportedAt) || Number.isNaN(Date.parse(root.exportedAt as string))) invalid("metadata");
     return {
-      source: "schema1",
-      state: validateState(root.data),
+      source: root.schemaVersion === 1 ? "schema1" : "schema2",
+      state: validateState(root.data, false, root.schemaVersion === 1),
       metadata: { schemaVersion: root.schemaVersion, appVersion: root.appVersion, exportedAt: root.exportedAt },
     };
   }
@@ -175,7 +175,7 @@ export function parseBackupText(text: string): ParsedBackup {
   if (!("logs" in root) || !("lastSession" in root)) {
     throw new BackupError("unrelated", "삼성당 DojoLog 백업 파일이 아닙니다.");
   }
-  return { source: "legacy", state: validateState(root, true), metadata: {} };
+  return { source: "legacy", state: validateState(root, true, true), metadata: {} };
 }
 
 export function summarizeBackup(parsed: ParsedBackup) {
@@ -205,8 +205,8 @@ export function restoreBackupAtomically(storage: StorageLike, imported: DojoLogS
     storage.setItem(PRIMARY_STORAGE_KEY, nextRaw);
     const written = storage.getItem(PRIMARY_STORAGE_KEY);
     if (written !== nextRaw) throw new Error("read-back mismatch");
-    const verified = parseBackupText(written);
-    if (JSON.stringify(verified.state) !== nextRaw) throw new Error("verification mismatch");
+    const verified = validateState(JSON.parse(written ?? ""));
+    if (JSON.stringify(verified) !== nextRaw) throw new Error("verification mismatch");
   } catch {
     try {
       if (currentRaw === null) storage.removeItem(PRIMARY_STORAGE_KEY);
