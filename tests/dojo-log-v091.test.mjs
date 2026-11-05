@@ -279,13 +279,13 @@ test("provides grade modes and the v1.1.0 stable help and change history", () =>
   assert.match(page, /1035차에서 시험용 1036차를 생성·삭제/);
   assert.match(page, /회차 입력칸 시인성 개선 및 삭제된 시험 회차/);
   assert.doesNotMatch(page, /전체 안 바꾸기/);
-  assert.match(version, /APP_VERSION = "1\.1\.1"/);
+  assert.match(version, /APP_VERSION = "1\.1\.2"/);
   assert.match(version, /APP_CHANNEL = "stable"/);
   assert.match(version, /APP_VERSION_LABEL = `v\$\{APP_VERSION\}`/);
   assert.match(version, /APP_BUILD_LABEL = `Build: v\$\{APP_VERSION\}`/);
   assert.match(page, /APP_BUILD_LABEL/);
   assert.ok((page.match(/APP_VERSION_LABEL/g) ?? []).length >= 3);
-  for (const release of ["v0.9.0","v0.9.1","v0.9.2","v0.9.3","v0.9.4","v0.9.5","v0.9.6","v0.9.7","v0.9.8","v0.9.9","v1.0.0","v1.1.0","v1.1.1"]) assert.match(page,new RegExp(release.replaceAll(".","\\.")));
+  for (const release of ["v0.9.0","v0.9.1","v0.9.2","v0.9.3","v0.9.4","v0.9.5","v0.9.6","v0.9.7","v0.9.8","v0.9.9","v1.0.0","v1.1.0","v1.1.1","v1.1.2"]) assert.match(page,new RegExp(release.replaceAll(".","\\.")));
   assert.match(page, /최근 10회와 누적 수업일지에 기반한 카타 사용 이력/);
   assert.doesNotMatch(page, /JSON 백업 파일 저장 완성/);
 });
@@ -294,7 +294,7 @@ test("marks the v1.1.0 bundle and invalidates only owned stale service-worker ca
   assert.match(page, /updateViaCache:"none"/);
   assert.match(page, /registration=>registration\.update\(\)/);
   assert.match(serviceWorker, /CACHE_PREFIX="samsungdang-dojolog-instructor-"/);
-  assert.match(serviceWorker, /v111/);
+  assert.match(serviceWorker, /v112/);
   assert.match(serviceWorker, /self\.skipWaiting\(\)/);
   assert.match(serviceWorker, /self\.clients\.claim\(\)/);
   assert.match(serviceWorker, /k\.startsWith\(CACHE_PREFIX\)&&k!==CACHE/);

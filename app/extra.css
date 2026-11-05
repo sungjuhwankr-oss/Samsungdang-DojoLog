@@ -20,6 +20,39 @@
 @media (max-width: 480px) {
   .content .hero-panel > .date-field { flex: 0 0 auto; min-width: 0; width: 100%; }
 }
+@media (min-width: 481px) {
+  .content .hero-panel.new-lesson-hero { display: block; position: relative; }
+  .content .hero-panel.new-lesson-hero > .date-field {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    width: 235px;
+  }
+}
+
+/* The original examiner chart stays byte-identical; only its rendered colors are softened. */
+.exam-view-switch { display: flex; gap: 8px; }
+.exam-view-switch button { flex: 1; padding: 12px; border: 1px solid #bfcec7; border-radius: 12px; background: #fff; color: #33574b; font-weight: 750; }
+.exam-view-switch button.active { background: #195844; color: #fff; }
+.exam-overview-active .exam-tabs,
+.exam-overview-active .exam-tabs ~ .panel { display: none; }
+.exam-overview-panel { padding: 12px; }
+.exam-overview-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.exam-overview-toolbar p { margin: 0; font-size: .76rem; color: #5b6e65; }
+.exam-overview-toolbar button,
+.exam-fullscreen-controls button { border: 1px solid #a9c7b9; background: #e8f1ec; border-radius: 10px; padding: 8px 12px; color: #175741; font-weight: 750; }
+.exam-overview-viewport { display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0; }
+.exam-overview-viewport img { display: block; max-width: 100%; max-height: min(68vh, 840px); object-fit: contain; }
+.exam-chart-toned { filter: saturate(.43) hue-rotate(-12deg); }
+.exam-fullscreen { position: fixed; z-index: 1000; inset: 0; background: #eef2ee; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.exam-fullscreen-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px; background: #fff; border-bottom: 1px solid #c7d7cf; }
+.exam-fullscreen-controls strong { margin-right: auto; }
+.exam-fullscreen-scroller { flex: 1; overflow: auto; min-height: 0; text-align: center; touch-action: pan-x pan-y pinch-zoom; }
+.exam-fullscreen-scroller img { display: block; height: auto; max-width: none; margin: 0 auto; }
+@media (max-width: 480px) {
+  .exam-overview-toolbar { flex-direction: column; align-items: stretch; }
+  .exam-fullscreen-controls strong { width: 100%; }
+}
 
 /* A completed journal's session number must look and behave like an editable field. */
 .content .date-field input[aria-label="실제 수업회차"] {

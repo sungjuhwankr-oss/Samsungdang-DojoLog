@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+
+const root = new URL('../', import.meta.url);
+
+test('examiner overview preserves the supplied source image exactly', async () => {
+  const image = await readFile(new URL('public/samsungdang-exam-chart-202609.jpg', root));
+  assert.equal(createHash('sha256').update(image).digest('hex'), '53a3345ab1febe2fbc90c4975e3a336416bd8d372b92e24eac28c8ccbb48ef80');
+});
+
+test('full chart and existing grade detail are separate selectable views', async () => {
+  const page = await readFile(new URL('app/page.tsx', root), 'utf8');
+  const overview = await readFile(new URL('app/exam-overview.tsx', root), 'utf8');
+  const css = await readFile(new URL('app/extra.css', root), 'utf8');
+  assert.match(page, /<ExamOverview active=\{showFullExam\} onChange=\{setShowFullExam\}/);
+  assert.match(overview, /전체 심사표/);
+  assert.match(overview, /급수별 상세/);
+  assert.match(overview, /화면 가득 보기/);
+  assert.match(overview, /aria-modal="true"/);
+  assert.match(css, /\.exam-overview-active \.exam-tabs ~ \.panel/);
+});
+
+test('unfolded new-lesson hero aligns date with reset without changing the edit workspace', async () => {
+  const page = await readFile(new URL('app/page.tsx', root), 'utf8');
+  const css = await readFile(new URL('app/extra.css', root), 'utf8');
+  assert.match(page, /editingId\?"panel hero-panel":"panel hero-panel new-lesson-hero"/);
+  assert.match(css, /\.hero-panel\.new-lesson-hero\s*>\s*\.date-field\s*\{/);
+  assert.match(css, /@media \(min-width: 481px\)/);
+});
