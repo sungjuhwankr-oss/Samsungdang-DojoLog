@@ -3,6 +3,24 @@
   letter-spacing: -0.04em;
 }
 
+/* Keep the native date value visible on unfolded Fold portrait and landscape. */
+.content .hero-panel { flex-wrap: wrap; }
+.content .hero-panel > .date-field {
+  flex: 0 0 235px;
+  min-width: 235px;
+  max-width: 100%;
+}
+.content .hero-panel > .date-field input[type="date"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  font-size: .95rem;
+  padding: 9px 7px;
+}
+@media (max-width: 480px) {
+  .content .hero-panel > .date-field { flex: 0 0 auto; min-width: 0; width: 100%; }
+}
+
 /* A completed journal's session number must look and behave like an editable field. */
 .content .date-field input[aria-label="실제 수업회차"] {
   display: block;
