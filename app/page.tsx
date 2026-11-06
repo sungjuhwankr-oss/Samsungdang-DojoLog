@@ -65,6 +65,7 @@ const HELP_SECTIONS=[
  {id:"help-background",label:"앱 개발 배경"},{id:"help-quick-start",label:"빠른 사용법"},{id:"help-grade-selection",label:"참가 급수 선택"},{id:"help-grade-mode",label:"급수 반영 방식"},{id:"help-review-preview",label:"예·복습 원리"},{id:"help-recommendation",label:"자동구성 원리"},{id:"help-balance",label:"1~5교와 기타 기술의 비율"},{id:"help-technique-flow",label:"기술 연계와 수업 순서"},{id:"help-representative-kata",label:"대표 카타"},{id:"help-editing",label:"구성안 수정"},{id:"help-log",label:"수업 기록"},{id:"help-reference",label:"본부 카타·삼성당 심사표"},{id:"help-changelog",label:"업데이트 내역"}
 ] as const;
 const CHANGELOG=[
+ {version:"v1.1.3",title:"심사표 확대·수업일 배치 보완",items:["전체 심사표를 두 손가락으로 확대·축소하고 한 손가락으로 이동","수업구성 날짜와 초기화 버튼을 좁은 화면에서도 같은 줄에 배치","펼친 세로 화면에서 제목·날짜가 겹치지 않도록 수정","펼친 가로 화면의 심사표 표시 폭과 전체화면 버튼 정렬 개선"]},
  {version:"v1.1.2",title:"심사용 전체 표·날짜 배치 개선",items:["삼성당 원본 승급심사표의 전체 보기 및 확대 화면 추가","심사표 색상 채도를 앱 톤에 맞춰 조정하고 원본 글자·체크박스 유지","펼친 화면에서 초기화 버튼과 날짜 입력란을 같은 줄에 배치","기존 급수별 상세 보기와 카타 영상 연결 유지"]},
  {version:"v1.1.1",title:"Fold8 날짜 표시 보완",items:["펼친 화면의 세로·가로 방향에서 수업구성 날짜가 잘리지 않도록 입력칸 배치 개선","수업 회차와 수업일지 등 기존 데이터 및 기능 유지"]},
  {version:"v1.0.0",title:"정식 1.0 · 지도자용 수업구성 및 운영 기능 통합",items:["선택 급수별 학습 범위를 먼저 배정하는 수업구성 개선(평일 5개·토요일 7개)","최근 10회와 누적 수업일지에 기반한 카타 사용 이력·반복 주의 표시","같은 배정 범위 안에서 카타 대체 추천 및 수동 순서·내용 변경 지원","회원 초기등록·승급·승단·특별수련 전자 증명서 발급 기능 통합","수업일지·관리 화면 이동 및 작업 중 상태 보존 개선","기존 수업일지와 JSON 백업·복원 기능 유지"]},

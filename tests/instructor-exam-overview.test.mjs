@@ -24,7 +24,13 @@ test('full chart and existing grade detail are separate selectable views', async
   assert.match(overview, /급수별 상세/);
   assert.match(overview, /화면 가득 보기/);
   assert.match(overview, /aria-modal="true"/);
+  assert.match(overview, /onPointerDown=\{onPointerDown\}/);
+  assert.match(overview, /onPointerMove=\{onPointerMove\}/);
+  assert.doesNotMatch(overview, /adjustZoom/);
   assert.match(css, /\.exam-overview-active \.exam-tabs ~ \.panel/);
+  assert.match(css, /touch-action: none/);
+  assert.match(css, /orientation: landscape/);
+  assert.match(css, /white-space: nowrap; text-align: center/);
 });
 
 test('unfolded new-lesson hero aligns date with reset without changing the edit workspace', async () => {
@@ -32,5 +38,7 @@ test('unfolded new-lesson hero aligns date with reset without changing the edit 
   const css = await readFile(new URL('app/extra.css', root), 'utf8');
   assert.match(page, /editingId\?"panel hero-panel":"panel hero-panel new-lesson-hero"/);
   assert.match(css, /\.hero-panel\.new-lesson-hero\s*>\s*\.date-field\s*\{/);
-  assert.match(css, /@media \(min-width: 481px\)/);
+  assert.match(css, /grid-row: 3/);
+  assert.match(css, /position: static/);
+  assert.doesNotMatch(css, /\.hero-panel\.new-lesson-hero\s*>\s*\.date-field\s*\{[^}]*position:\s*absolute/);
 });

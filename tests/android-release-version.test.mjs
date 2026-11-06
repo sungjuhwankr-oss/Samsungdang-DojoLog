@@ -59,11 +59,11 @@ test("stable UI and source Android version agree", async () => {
   const version = await readFile(new URL("../app/version.ts", import.meta.url), "utf8");
   const manifest = await readFile(new URL("../android/AndroidManifest.xml", import.meta.url), "utf8");
   const serviceWorker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
-  assert.match(version, /APP_VERSION = "1\.1\.2"/);
+  assert.match(version, /APP_VERSION = "1\.1\.3"/);
   assert.match(version, /APP_CHANNEL = "stable"/);
-  assert.match(manifest, /android:versionCode="1102"/);
-  assert.match(manifest, /android:versionName="1\.1\.2"/);
-  assert.match(serviceWorker, /CACHE=`\$\{CACHE_PREFIX\}v112`/);
+  assert.match(manifest, /android:versionCode="1103"/);
+  assert.match(manifest, /android:versionName="1\.1\.3"/);
+  assert.match(serviceWorker, /CACHE=`\$\{CACHE_PREFIX\}v113`/);
 });
 
 test("binary Android manifest promotion changes only version fields", () => {

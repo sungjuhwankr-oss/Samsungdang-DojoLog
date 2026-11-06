@@ -102,7 +102,7 @@ cp "$WORK_DIR/dex/classes.dex" "$WORK_DIR/apk/classes2.dex"
 # Preserve every byte of the trusted v1.0.0 base binary manifest except
 # versionCode and versionName. The release certificate must remain identical.
 node "$PROJECT_ROOT/android/patch-binary-manifest-version.mjs" \
-  --patch "$WORK_DIR/apk/AndroidManifest.xml" 1000 1.0.0 1102 1.1.2
+  --patch "$WORK_DIR/apk/AndroidManifest.xml" 1000 1.0.0 1103 1.1.3
 
 (cd "$WORK_DIR/apk" && zip -q -0 -r "$WORK_DIR/update-unaligned.apk" .)
 ZIPALIGN_LIBRARY_DIR="$(cd "$(dirname "$ZIPALIGN")" && pwd)"
@@ -132,7 +132,7 @@ fi
 unzip -p "$OUTPUT_APK" AndroidManifest.xml > "$WORK_DIR/output-manifest.bin"
 cmp "$WORK_DIR/apk/AndroidManifest.xml" "$WORK_DIR/output-manifest.bin"
 node "$PROJECT_ROOT/android/patch-binary-manifest-version.mjs" \
-  --check "$WORK_DIR/output-manifest.bin" 1102 1.1.2
+  --check "$WORK_DIR/output-manifest.bin" 1103 1.1.3
 
 rm -rf "$WORK_DIR/exported-assets"
 mkdir -p "$WORK_DIR/exported-assets"
