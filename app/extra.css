@@ -30,7 +30,7 @@
   }
 }
 
-/* The original examiner chart stays byte-identical; only its rendered colors are softened. */
+/* Keep the PDF-derived chart's text and cells unchanged; soften only its displayed colors. */
 .exam-view-switch { display: flex; gap: 8px; }
 .exam-view-switch button { flex: 1; padding: 12px; border: 1px solid #bfcec7; border-radius: 12px; background: #fff; color: #33574b; font-weight: 750; }
 .exam-view-switch button.active { background: #195844; color: #fff; }

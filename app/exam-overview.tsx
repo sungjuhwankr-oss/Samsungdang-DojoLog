@@ -1,9 +1,9 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- The examiner reference must use the exact supplied image bytes, without optimization. */
+/* eslint-disable @next/next/no-img-element -- Preserve the PDF-rendered chart layout without image optimization. */
 
 import {useState} from "react";
 
-const IMAGE = "/samsungdang-exam-chart-202609.jpg";
+const IMAGE = "/samsungdang-exam-chart-202609-pdf.png";
 
 export function ExamOverview({active,onChange}:{active:boolean;onChange:(active:boolean)=>void}) {
   const [zoom,setZoom] = useState(1);
@@ -15,7 +15,7 @@ export function ExamOverview({active,onChange}:{active:boolean;onChange:(active:
       <button type="button" className={!active?"active":""} aria-pressed={!active} onClick={()=>onChange(false)}>급수별 상세</button>
     </div>
     {active&&<section className="panel exam-overview-panel">
-      <div className="exam-overview-toolbar"><p>원본 심사표의 기술명·체크박스·배치를 그대로 보존했습니다. 확대하여 확인할 수 있습니다.</p><button type="button" onClick={()=>setFullscreen(true)}>화면 가득 보기</button></div>
+      <div className="exam-overview-toolbar"><p>PDF 원본의 기술명·체크박스·배치를 유지한 고해상도 심사표입니다. 확대하여 확인할 수 있습니다.</p><button type="button" onClick={()=>setFullscreen(true)}>화면 가득 보기</button></div>
       <div className="exam-overview-viewport"><img src={IMAGE} alt="아이키도 삼성당 승급심사표 2026년 9월 기준: 9급부터 1급까지 체술, 검, 장 심사 내용과 하단 안내문" className="exam-chart-toned" draggable={false}/></div>
     </section>}
     {fullscreen&&<div className="exam-fullscreen" role="dialog" aria-modal="true" aria-label="삼성당 전체 승급심사표">

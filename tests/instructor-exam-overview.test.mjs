@@ -5,9 +5,14 @@ import {createHash} from 'node:crypto';
 
 const root = new URL('../', import.meta.url);
 
-test('examiner overview preserves the supplied source image exactly', async () => {
-  const image = await readFile(new URL('public/samsungdang-exam-chart-202609.jpg', root));
-  assert.equal(createHash('sha256').update(image).digest('hex'), '53a3345ab1febe2fbc90c4975e3a336416bd8d372b92e24eac28c8ccbb48ef80');
+test('examiner overview uses the verified high-resolution PDF render', async () => {
+  const image = await readFile(new URL('public/samsungdang-exam-chart-202609-pdf.png', root));
+  assert.equal(createHash('sha256').update(image).digest('hex'), '320285405e6bd61a058bdf501baf160c883ca3ab224d04442fcb0d195ba76a7d');
+  assert.equal(image.subarray(1, 4).toString('ascii'), 'PNG');
+  assert.equal(image.readUInt32BE(16), 2149);
+  assert.equal(image.readUInt32BE(20), 3037);
+  const overview = await readFile(new URL('app/exam-overview.tsx', root), 'utf8');
+  assert.match(overview, /samsungdang-exam-chart-202609-pdf\.png/);
 });
 
 test('full chart and existing grade detail are separate selectable views', async () => {
