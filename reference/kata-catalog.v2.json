@@ -4,8 +4,8 @@
     "canonicalKata": 97,
     "authoritativeVideoKata": 74,
     "authoritativeVideoLinks": 108,
-    "videoKata": 79,
-    "videoLinks": 113
+    "videoKata": 80,
+    "videoLinks": 114
   },
   "kata": [
     {
@@ -1369,7 +1369,11 @@
       "technique": "구석던지기",
       "hombu": true,
       "area": "일반 체술",
-      "links": [],
+      "links": [
+        {
+          "url": "https://youtu.be/9fULsFpH3oE?t=598s"
+        }
+      ],
       "categoryId": "taijutsu",
       "examEntries": [
         {
@@ -1409,7 +1413,12 @@
         }
       ],
       "categoryId": "taijutsu",
-      "examEntries": []
+      "examEntries": [
+        {
+          "track": "kyu",
+          "grade": 8
+        }
+      ]
     },
     {
       "id": "맞서한손잡기에서-바로-넣는-2교",

@@ -17,11 +17,11 @@ test('canonical v2 preserves all 77 identities and has exact exam/video counts',
  assert.equal(catalog.catalogVersion,2);
  assert.equal(KATAS.length,97);assert.equal(new Set(KATAS.map(k=>k.id)).size,97);
  assert.deepEqual(KATAS.slice(0,77).map(k=>[k.id,k.name]),baseline.kata.map((k:{id:string;nameKo:string})=>[k.id,k.nameKo]));
- assert.equal(KATAS.filter(k=>k.examEntries?.length).length,79);
- assert.equal(KATAS.filter(k=>k.examEntries?.some(e=>e.track==='kyu')).length,77);
+ assert.equal(KATAS.filter(k=>k.examEntries?.length).length,80);
+ assert.equal(KATAS.filter(k=>k.examEntries?.some(e=>e.track==='kyu')).length,78);
  assert.equal(KATAS.filter(k=>k.examEntries?.some(e=>e.track==='dan')).length,2);
- assert.equal(KATAS.filter(k=>k.links.length).length,79);
- assert.equal(KATAS.reduce((n,k)=>n+k.links.length,0),113);
+ assert.equal(KATAS.filter(k=>k.links.length).length,80);
+ assert.equal(KATAS.reduce((n,k)=>n+k.links.length,0),114);
 });
 test('authoritative V2 names/labels/URLs are exact, no fuzzy mapping',()=>{
  const rows=readFileSync(new URL('../reference/sources/hombu-video-links.v2.txt',import.meta.url),'utf8').replace(/\r\n/g,'\n').split('\n').filter(l=>l&&!l.startsWith('#'));
@@ -29,7 +29,7 @@ test('authoritative V2 names/labels/URLs are exact, no fuzzy mapping',()=>{
  for(const row of rows){const parts=row.split('|');expected.set(parts[0],[...(expected.get(parts[0])??[]),parts.length===3?{label:parts[1],url:parts[2]}:{url:parts[1]}])}
  assert.equal(rows.length,108);assert.equal(expected.size,74);
  for(const [name,links] of expected){const k=KATAS.find(k=>k.name===name);assert.ok(k);assert.deepEqual(k.links,links)}
- assert.equal(KATAS.slice(0,77).filter(k=>k.links.length).length,74);
+ assert.equal(KATAS.slice(0,77).filter(k=>k.links.length).length,75);
 });
 test('weapon identities and exact grade assignment are numbered, dan-only has no scalar grade',()=>{
  const expected=[['사방베기',6],...[4,3,2,2,1,1,1].map((g,i)=>[`검 아와세 ${i+1}번`,g]),['6의 장',5],['8의 장',4],...[2,2,2,2,1,1,1,1].map((g,i)=>[`장 아와세 ${i+1}번`,g]),['13의 장',null],['31의 장',null]];
@@ -59,12 +59,12 @@ test('current ID lookup overrides stale grade/video, unknown/custom receive no f
  const before=structuredClone(stale),current=currentKataPresentation(stale);
  assert.equal(examBadge(stale.id),'8급');assert.equal(current.grade,8);assert.equal(current.links[0].url,'https://youtu.be/9fULsFpH3oE?t=799s');assert.deepEqual(stale,before);
  for(const id of ['custom-unknown','unknown']){const unknown=currentKataPresentation({...stale,id});assert.equal(examBadge(id),null);assert.equal(unknown.grade,undefined);assert.equal(unknown.exam,false);assert.deepEqual(unknown.links,[])}
- assert.equal(examBadge('좌기-호흡법'),null);
+ assert.equal(examBadge('좌기-호흡법'),'8급');
 });
 test('saved-journal Analysis uses current examEntries instead of stale snapshot grade and exam',()=>{
  const staleKyu={...currentKata('맞서한손잡기-손목뒤집기')!,grade:1 as const,exam:false};
  const danOnly={...currentKata('13의-장')!,grade:3 as const,exam:false};
- const nonExam={...currentKata('좌기-호흡법')!,grade:9 as const,exam:true};
+ const nonExam={...currentKata('한손양손잡기-호흡던지기')!,grade:9 as const,exam:true};
  const custom={...staleKyu,id:'custom-unknown',grade:7 as const,exam:true};
  assert.deepEqual(analysisExamItem(staleKyu.id),{label:'8급',detail:'8급 심사 직접 대응',direct:true,foundation:true});
  const dan=analysisExamItem(danOnly.id);assert.equal(dan.label,'유단자용');assert.equal(dan.detail,'유단자용 심사 직접 대응');assert.equal(dan.detail.includes('undefined급'),false);assert.equal(dan.foundation,false);
@@ -94,6 +94,15 @@ test('BAND formatter byte regression and old snapshots get current authoritative
  const text=createBandShareText(stale,link);
  assert.ok(text.startsWith('【 #수업일지 】'));assert.ok(text.includes('https://youtu.be/9fULsFpH3oE?t=799s'));
  assert.ok(text.endsWith(`[회원용 DojoLog 수련기록 가져오기]\n${link}`));
+});
+test('2026-12-01 explicit Instructor corrections project into Hombu and composition',()=>{
+ const k=currentKata('엇서한손잡기-구석던지기')!;
+ assert.deepEqual(k.links,[{url:'https://youtu.be/9fULsFpH3oE?t=598s'}]);
+ assert.deepEqual(currentKataPresentation({...k,links:[]}).links,k.links);
+ const b=currentKata('좌기-호흡법')!;
+ assert.equal(examBadge(b.id),'8급');
+ assert.deepEqual(analysisExamItem(b.id),{label:'8급',detail:'8급 심사 직접 대응',direct:true,foundation:true});
+ assert.equal(b.links[0].url,'https://youtu.be/9fULsFpH3oE?t=712s');
 });
 test('beginner source pairs retain titles, symbols, numbering, URLs, and order exactly',()=>{
  const lines=readFileSync(new URL('../reference/sources/beginner-videos.txt',import.meta.url),'utf8').replace(/\r\n/g,'\n').split('\n').filter(l=>l!=='');
